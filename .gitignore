@@ -1,7 +1,17 @@
+build/
 a.out
+*.*.bak
+*.bak
 
 agecalc
 hello
 loop
 triangle
 triangle2
+pt2
+pt
+10_library
+12_contacts
+9_xo
+xo
+
