@@ -21,17 +21,24 @@ int add_contact(struct Contact **contact_list, int *contact_count) {
   return 1;
 }
 
-void show_all(struct Contact *contact_list, int count) {
-  if ( count == 0 ) { printf("   No contacts on the list yet...\n"); return;}
-  for (int contact_counter = 0; contact_counter < count; contact_counter++) {
+void show_all(struct Contact *contact_list, int last, int first) {
+  if ( last == first ) { printf("   No contacts on the list yet...\n"); return;}
+  for (int contact_counter = 0; contact_counter < last; contact_counter++) {
       printf("contact_id: %d | contact name: %s | contact number: %ld \n", contact_list[contact_counter].id,  contact_list[contact_counter].name, contact_list[contact_counter].number);
   }
 }
-/* Writing here
-struct search_contact(struct Contact *contact_list, int count, char nametosearch) {
 
+
+int search_contact(struct Contact *contact_list, int count) {
+  printf("Search Name: "); char nametosearch[50]; scanf("%s", nametosearch); printf("\n");
+  if ( count == 0 ) { printf("   No contacts on the list yet...\n"); return 0;}
+  
+  for (int contact_counter = 0; contact_counter < count; contact_counter++) {
+    if (strcmp(contact_list[contact_counter].name, nametosearch) == 0) {
+      return contact_counter;
+    }
+  }
 }
-*/ 
 
 void help() {
   printf("  \'N\': Add New contact | \'D\': Delete a contact \n  \'S\': Search contact  | \'H\': show help\n");
@@ -49,10 +56,24 @@ int main() {
 
   help(); 
   while (1) {
-
+    add_contact(&contact_list, &contact_count);
+    show_all(contact_list, contact_count, 0);
     
     add_contact(&contact_list, &contact_count);
-    show_all(contact_list, contact_count);
+    show_all(contact_list, contact_count, 0);
+
+    add_contact(&contact_list, &contact_count);
+    show_all(contact_list, contact_count, 0);
+
+    add_contact(&contact_list, &contact_count);
+    show_all(contact_list, contact_count, 0);
+
+    add_contact(&contact_list, &contact_count);
+    show_all(contact_list, contact_count, 0);
+
+    int search_result = search_contact(contact_list, contact_count);
+    show_all(contact_list, search_result, search_result);
+    break; 
   }
   return 0;
 }
