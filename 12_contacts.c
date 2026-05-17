@@ -1,9 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 
 struct Contact {char name[50]; long number; int id;};
-
+int contact_count;
 
 int add_contact(struct Contact **contact_list, int *contact_count) {
   struct Contact *temp = realloc(*contact_list, (*contact_count+1) * sizeof(struct Contact));
@@ -56,6 +57,43 @@ int delete_contact(struct Contact **contact_list,int *contact_count, int contact
   return 0;
 }
 
+bool save_data(struct Contact *contact_list, int contact_count) {
+  FILE *contacts_data_file = fopen("contacts_data.txt", "w");
+  for (int contact_counter = 0; contact_counter < contact_count; contact_counter++) {
+    fprintf(contacts_data_file, "%s %ld\n", 
+      contact_list[contact_counter].name, contact_list[contact_counter].number);
+  }
+  //
+  fclose(contacts_data_file);
+}
+
+bool restore_contacts(struct Contact **contact_list, int *contact_count) {
+  FILE *contacts_data_file = fopen("contacts_data.txt", "r");
+  if (contacts_data_file == NULL) {printf("File Does not exist.\n"); return false;}
+
+
+  char line[500];
+  for (int contact_counter=0; fgets(line,sizeof(line),contacts_data_file)!=NULL; contact_counter++) {
+    char name[50]; long number;
+    sscanf(line, "%[^ ]%ld", name, &number);
+
+    struct Contact *temp = realloc(*contact_list, (*contact_count+1) * sizeof(struct Contact));
+    if (temp == NULL) { printf("Memmory allocation failed.\n"); return false; } 
+    (*contact_list) = temp;
+
+    strcpy( (*contact_list)[contact_counter].name, name);
+    (*contact_list)[contact_counter].number = number;
+    (*contact_list)[contact_counter].id = contact_counter+1; 
+
+    printf("%s, %ld\n", (*contact_list)[contact_counter].name, (*contact_list)[contact_counter].number);
+
+    *contact_count++;
+  }
+  return true;
+}
+
+
+
 void help() {
   printf("  \'N\': Add New contact | \'D\': Delete a contact \n  \'S\': Search contact  | \'H\': show help\n");
   printf("  \'L\': List all        | \'E\': End/Exit\n\n");
@@ -63,11 +101,13 @@ void help() {
 // ___MAIN___MAIN___MAIN___MAIN___
 
 int main() {
-  int contact_count =  0;
-  struct Contact *contact_list = malloc(0);
-
-
-
+  struct Contact *contact_list; 
+  contact_count = 0; contact_list = malloc(0);
+  if (restore_contacts(&contact_list, &contact_count) == true) {
+    restore_contacts(&contact_list, &contact_count);
+    printf("Contacts restored successfully.\n");
+  }
+  else {printf("Not restored\n");}
   help(); 
   while (1) {
     char buffer[100]; printf(":"); fgets(buffer, sizeof(buffer), stdin);
@@ -113,7 +153,10 @@ int main() {
         else { printf("Invalid input.\n"); }  
       }
       else if (user_command == 'H' || user_command == 'h') { help(); }
-      else if (user_command == 'E' || user_command == 'e'){ break;}
+      else if (user_command == 'E' || user_command == 'e'){ 
+        save_data(contact_list, contact_count);
+        break;
+      }
       else if (user_command == '\n') continue;
       else if (user_command == ' ') continue;
       else { printf("Command not found. enter \'h\' for help. \n");}
