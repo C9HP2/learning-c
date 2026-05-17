@@ -45,11 +45,15 @@ int search_contact(struct Contact *contact_list, int count, char *nametosearch) 
 }
 
 int delete_contact(struct Contact **contact_list,int *contact_count, int contact_to_delete) {
-  if (contact_to_delete > *contact_count) { printf("Wrong input.\n"); /* return -1; */ }
-  printf("ctd: %d\n", contact_to_delete);
+  if (contact_to_delete > *contact_count) { printf("Wrong input.\n"); return -1; }
+  struct Contact *temp = realloc(*contact_list, (*contact_count -1) * sizeof(struct Contact)); 
+  if (temp == NULL) {printf("Reallocation failed.\n"); return -1;}
+   //printf("ctd: %d\n", contact_to_delete);
   for (int contact_counter = contact_to_delete; contact_counter < *contact_count; contact_counter++) {
     (*contact_list)[contact_counter] = (*contact_list)[contact_counter+1];
-    *contact_count -= 1;
+    (*contact_list)[contact_counter].id = contact_counter+1;
+
+    *contact_count -= 1; 
   }
     return 0;
 }
@@ -97,14 +101,18 @@ int main() {
         contact_to_delete = strtol(name_or_num_todel_buff, &endof_num, 10);
         printf("contact_to_delete: %d, contact_count: %d, endof_num: %c. \n", 
           contact_to_delete, contact_count, *endof_num);
-
-        if (*endof_num == '\0') continue;
-        else if (*endof_num == *name_or_num_todel_buff) { 
-          contact_to_delete = search_contact(contact_list, contact_count, name_or_num_todel_buff); 
+        name_or_num_todel_buff[strcspn(name_or_num_todel_buff, "\n")] = '\0';
+        if (*endof_num == '\0') { 
+          delete_contact(&contact_list, &contact_count, contact_to_delete);
         }
-        else { printf("Invalid input.\n"); }
-        
-        delete_contact(&contact_list, &contact_count, contact_to_delete);
+        else if (*endof_num == *name_or_num_todel_buff) {
+          contact_to_delete = search_contact(contact_list, contact_count, name_or_num_todel_buff);
+          if (contact_to_delete < 0) {}
+          else {
+            delete_contact(&contact_list, &contact_count, contact_to_delete);
+          }
+        }
+        else { printf("Invalid input.\n"); }  
       }
       else if (user_command == 'H' || user_command == 'h') { help(); }
       else if (user_command == 'E' || user_command == 'e'){ break;}
