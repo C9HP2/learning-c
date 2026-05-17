@@ -87,7 +87,7 @@ bool restore_contacts(struct Contact **contact_list, int *contact_count) {
 
     printf("%s, %ld\n", (*contact_list)[contact_counter].name, (*contact_list)[contact_counter].number);
 
-    *contact_count++;
+    *contact_count += 1;
   }
   return true;
 }
@@ -104,10 +104,8 @@ int main() {
   struct Contact *contact_list; 
   contact_count = 0; contact_list = malloc(0);
   if (restore_contacts(&contact_list, &contact_count) == true) {
-    restore_contacts(&contact_list, &contact_count);
     printf("Contacts restored successfully.\n");
   }
-  else {printf("Not restored\n");}
   help(); 
   while (1) {
     char buffer[100]; printf(":"); fgets(buffer, sizeof(buffer), stdin);
