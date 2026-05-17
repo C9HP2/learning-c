@@ -12,7 +12,7 @@ int add_contact(struct Contact **contact_list, int *contact_count) {
 
   printf("Contact name: "); char contact_name[50]; scanf("%s", contact_name);
   printf("Contact number: "); long contact_number; scanf("%ld", &contact_number);
-
+  getchar();
   strcpy((*contact_list)[*contact_count].name, contact_name);
   (*contact_list)[*contact_count].number = contact_number;
   (*contact_list)[*contact_count].id = *contact_count+1;
@@ -22,23 +22,38 @@ int add_contact(struct Contact **contact_list, int *contact_count) {
 void show_all(struct Contact *contact_list, int count) {
   if ( count == 0 ) { printf("   No contacts on the list yet...\n"); return;}
   for (int contact_counter = 0; contact_counter < count; contact_counter++) {
-      printf("Contact ID: %d | Contact Name: %s | Contact Number: %ld \n", 
+      printf("  Contact ID: %d | Contact Name: %s | Contact Number: %ld \n", 
         contact_list[contact_counter].id, contact_list[contact_counter].name, contact_list[contact_counter].number);
   }
 }
-int search_contact(struct Contact *contact_list, int count) {
-  printf("Search Name: "); char nametosearch[50]; scanf("%s", nametosearch); 
-  if ( count == 0 ) { printf("   No contacts on the list yet...\n"); return 0;}
-  
+void show_contact(struct Contact *contact_list, int contact_number) {
+  printf("  Contact ID: %d | Contact Name: %s | Contact Number: %ld \n", 
+    contact_list[contact_number].id, contact_list[contact_number].name, contact_list[contact_number].number);
+
+}
+int search_contact(struct Contact *contact_list, int count, char *nametosearch) {
+//  if ( count == 0 ) { printf("   No contacts on the list yet...\n"); return 0;}
+//  printf("Search Name: "); char nametosearch[50]; scanf("%s", nametosearch); 
+//  getchar(); 
   for (int contact_counter = 0; contact_counter < count; contact_counter++) {
     if (strcmp(contact_list[contact_counter].name, nametosearch) == 0) {
-      printf("  Contact ID: %d | Contact Name: %s | Contact Number: %ld \n", 
-        contact_list[contact_counter].id, contact_list[contact_counter].name, contact_list[contact_counter].number);
+      show_contact(contact_list, contact_counter);
       return contact_counter;
     }
   }
-  printf("No results found.\n");
+  printf("No results found.\n"); return -1; 
 }
+
+int delete_contact(struct Contact **contact_list,int *contact_count, int contact_to_delete) {
+  if (contact_to_delete > *contact_count) { printf("Wrong input.\n"); /* return -1; */ }
+  printf("ctd: %d\n", contact_to_delete);
+  for (int contact_counter = contact_to_delete; contact_counter < *contact_count; contact_counter++) {
+    (*contact_list)[contact_counter] = (*contact_list)[contact_counter+1];
+    *contact_count -= 1;
+  }
+    return 0;
+}
+
 void help() {
   printf("  \'N\': Add New contact | \'D\': Delete a contact \n  \'S\': Search contact  | \'H\': show help\n");
   printf("  \'L\': List all        | \'E\': End/Exit\n\n");
@@ -54,7 +69,6 @@ int main() {
   help(); 
   while (1) {
     char buffer[100]; printf(":"); fgets(buffer, sizeof(buffer), stdin);
-    char char_count = strlen(buffer);
     if (strlen(buffer) > 2 ) { printf("    No multicharacter command here. enter h for help.\n");}
     else {
       char user_command; sscanf(buffer, "%c", &user_command); 
@@ -66,12 +80,36 @@ int main() {
         show_all(contact_list, contact_count);
       }
       else if (user_command == 'S' || user_command == 's') {
-        int search_result = search_contact(contact_list, contact_count);
+        if ( contact_count == 0 ) { printf("   No contacts on the list yet...\n");}
+        else {
+          printf("Search Name: "); char nametosearch[50]; scanf("%s", nametosearch); 
+          getchar();
+          int search_result = search_contact(contact_list, contact_count, nametosearch);
+        }
+      }
+      else if (user_command == 'D' || user_command == 'd') {
+        printf("Enter contact name or number: ");
+        char name_or_num_todel_buff[100]; 
+        fgets(name_or_num_todel_buff, sizeof(name_or_num_todel_buff), stdin);
+        printf("name_or_num_todel_buff: \"%s\"\n", name_or_num_todel_buff);
+        int contact_to_delete;
+        char *endof_num; 
+        contact_to_delete = strtol(name_or_num_todel_buff, &endof_num, 10);
+        printf("contact_to_delete: %d, contact_count: %d, endof_num: %c. \n", 
+          contact_to_delete, contact_count, *endof_num);
+
+        if (*endof_num == '\0') continue;
+        else if (*endof_num == *name_or_num_todel_buff) { 
+          contact_to_delete = search_contact(contact_list, contact_count, name_or_num_todel_buff); 
+        }
+        else { printf("Invalid input.\n"); }
+        
+        delete_contact(&contact_list, &contact_count, contact_to_delete);
       }
       else if (user_command == 'H' || user_command == 'h') { help(); }
       else if (user_command == 'E' || user_command == 'e'){ break;}
-      else if (user_command == '\n') {/*---IGNORE---*/}
-      else if (user_command == ' ') {/*---IGNORE---*/}
+      else if (user_command == '\n') continue;
+      else if (user_command == ' ') continue;
       else { printf("Command not found. enter \'h\' for help. \n");}
     } 
   }
@@ -83,10 +121,20 @@ int main() {
 
 
 /*
- * add_contact: DONE!
- * show_all: next...
- * search 
- * delete contact
- * while menu
- * free at the end
+ * add_contact:          DONE
+ * show_all:             DONE
+ * search                DONE
+  * while menu           DONE
+ * free at the end       DONE
+ * fgets number and name. 
+ * delete contact       
+ * show_contatct()        
+ * update search - with show_contatct
+ * accept names with spaces
+ * output = search_contact(); delete_contatct(output)
+ * add to file 
+ * check previous file 
+ * sort by name
+ * similar names
+ *
  */
