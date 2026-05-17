@@ -62,15 +62,16 @@ int delete_contact(struct Contact **contact_list,int *contact_count, int contact
 bool save_data(struct Contact *contact_list, int contact_count) {
   FILE *contacts_data_file = fopen("contacts_data.txt", "w");
   if (contacts_data_file == NULL) {
-    printf("Could not save data(Coppy by hand to save them!)\n"); 
+    printf("    Could not save data! \n");
+     printf("    * HINT: Copy the text by hand to save your data! It's your last chance!\n"); 
     return false;
   }
   for (int contact_counter = 0; contact_counter < contact_count; contact_counter++) {
     fprintf(contacts_data_file, "%s %ld\n", 
       contact_list[contact_counter].name, contact_list[contact_counter].number);
   }
-  //
   fclose(contacts_data_file);
+  return true;
 }
 
 bool restore_contacts(struct Contact **contact_list, int *contact_count) {
@@ -115,7 +116,7 @@ int main() {
     char buffer[100]; printf(":"); fgets(buffer, sizeof(buffer), stdin);
     if (strlen(buffer) > 2 ) { printf("    No multicharacter command here. enter h for help.\n");}
     else {
-      char user_command; sscanf(buffer, "%c", &user_command); 
+      char user_command; sscanf(buffer, " %c", &user_command); 
 
       if (user_command == 'N' || user_command == 'n') {
         add_contact(&contact_list, &contact_count);
