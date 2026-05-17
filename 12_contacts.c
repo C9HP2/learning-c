@@ -35,30 +35,36 @@ void show_contact(struct Contact *contact_list, int contact_number) {
 int search_contact(struct Contact *contact_list, int count, char *nametosearch) {
   for (int contact_counter = 0; contact_counter < count; contact_counter++) {
     if (strcmp(contact_list[contact_counter].name, nametosearch) == 0) {
-      show_contact(contact_list, contact_counter);
       return contact_counter;
     }
   }
   printf("No results found.\n"); return -1; 
 }
 
-int delete_contact(struct Contact **contact_list,int *contact_count, int contact_to_delete) {
-  if (contact_to_delete > *contact_count) { printf("Wrong input.\n"); return -1; }
-  struct Contact *temp = realloc(*contact_list, (*contact_count -1) * sizeof(struct Contact)); 
-  if (temp == NULL) {printf("Reallocation failed.\n"); return -1;}
-  *contact_list = temp;
-
-  for (int contact_counter = contact_to_delete; contact_counter < *contact_count; contact_counter++) {
+int delete_contact(struct Contact **contact_list,int *contact_count, int contact_to_delete_id) {
+  if (contact_to_delete_id >= (*contact_count)+1) { printf("Wrong input.\n"); return -1; }
+  for (int contact_counter = contact_to_delete_id-1; contact_counter < *contact_count; contact_counter++) {
     (*contact_list)[contact_counter] = (*contact_list)[contact_counter+1];
     (*contact_list)[contact_counter].id = contact_counter+1;
+  }
+  struct Contact *temp = realloc(*contact_list, (*contact_count -1) * sizeof(struct Contact)); 
+  if (temp == NULL) {
+    printf("Reallocation failed.\n"); 
+    (*contact_count)++; 
+    return -1;
+  }
 
-  }  
+  *contact_list = temp;
   *contact_count -= 1; 
-  return 0;
+  return contact_to_delete_id;
 }
 
 bool save_data(struct Contact *contact_list, int contact_count) {
   FILE *contacts_data_file = fopen("contacts_data.txt", "w");
+  if (contacts_data_file == NULL) {
+    printf("Could not save data(Coppy by hand to save them!)\n"); 
+    return false;
+  }
   for (int contact_counter = 0; contact_counter < contact_count; contact_counter++) {
     fprintf(contacts_data_file, "%s %ld\n", 
       contact_list[contact_counter].name, contact_list[contact_counter].number);
@@ -79,13 +85,11 @@ bool restore_contacts(struct Contact **contact_list, int *contact_count) {
 
     struct Contact *temp = realloc(*contact_list, (*contact_count+1) * sizeof(struct Contact));
     if (temp == NULL) { printf("Memmory allocation failed.\n"); return false; } 
-    (*contact_list) = temp;
+    *contact_list = temp;
 
     strcpy( (*contact_list)[contact_counter].name, name);
     (*contact_list)[contact_counter].number = number;
     (*contact_list)[contact_counter].id = contact_counter+1; 
-
-    printf("%s, %ld\n", (*contact_list)[contact_counter].name, (*contact_list)[contact_counter].number);
 
     *contact_count += 1;
   }
@@ -125,18 +129,16 @@ int main() {
           printf("Search Name: "); char nametosearch[50]; scanf("%s", nametosearch); 
           getchar();
           int search_result = search_contact(contact_list, contact_count, nametosearch);
+          show_contact(contact_list, search_result);
         }
       }
       else if (user_command == 'D' || user_command == 'd') {
-        printf("Enter contact name or number: ");
+        printf("Enter contact name or ID: ");
         char name_or_num_todel_buff[100]; 
         fgets(name_or_num_todel_buff, sizeof(name_or_num_todel_buff), stdin);
-        printf("name_or_num_todel_buff: \"%s\"\n", name_or_num_todel_buff);
         int contact_to_delete;
         char *endof_num; 
         contact_to_delete = strtol(name_or_num_todel_buff, &endof_num, 10);
-        printf("contact_to_delete: %d, contact_count: %d, endof_num: %c. \n", 
-          contact_to_delete, contact_count, *endof_num);
         name_or_num_todel_buff[strcspn(name_or_num_todel_buff, "\n")] = '\0';
         if (*endof_num == '\0') { 
           delete_contact(&contact_list, &contact_count, contact_to_delete);
@@ -145,7 +147,9 @@ int main() {
           contact_to_delete = search_contact(contact_list, contact_count, name_or_num_todel_buff);
           if (contact_to_delete < 0) {}
           else {
-            delete_contact(&contact_list, &contact_count, contact_to_delete);
+            if (delete_contact(&contact_list, &contact_count, contact_to_delete) > -1) {
+              printf("Killed %s.\n", contact_list[contact_to_delete-1].name);
+            }
           }
         }
         else { printf("Invalid input.\n"); }  
