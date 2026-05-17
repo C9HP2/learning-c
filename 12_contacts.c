@@ -32,9 +32,6 @@ void show_contact(struct Contact *contact_list, int contact_number) {
 
 }
 int search_contact(struct Contact *contact_list, int count, char *nametosearch) {
-//  if ( count == 0 ) { printf("   No contacts on the list yet...\n"); return 0;}
-//  printf("Search Name: "); char nametosearch[50]; scanf("%s", nametosearch); 
-//  getchar(); 
   for (int contact_counter = 0; contact_counter < count; contact_counter++) {
     if (strcmp(contact_list[contact_counter].name, nametosearch) == 0) {
       show_contact(contact_list, contact_counter);
@@ -48,14 +45,15 @@ int delete_contact(struct Contact **contact_list,int *contact_count, int contact
   if (contact_to_delete > *contact_count) { printf("Wrong input.\n"); return -1; }
   struct Contact *temp = realloc(*contact_list, (*contact_count -1) * sizeof(struct Contact)); 
   if (temp == NULL) {printf("Reallocation failed.\n"); return -1;}
-   //printf("ctd: %d\n", contact_to_delete);
+  *contact_list = temp;
+
   for (int contact_counter = contact_to_delete; contact_counter < *contact_count; contact_counter++) {
     (*contact_list)[contact_counter] = (*contact_list)[contact_counter+1];
     (*contact_list)[contact_counter].id = contact_counter+1;
 
-    *contact_count -= 1; 
-  }
-    return 0;
+  }  
+  *contact_count -= 1; 
+  return 0;
 }
 
 void help() {
