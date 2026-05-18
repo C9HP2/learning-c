@@ -116,7 +116,7 @@ int main() {
     char buffer[100]; printf(":"); fgets(buffer, sizeof(buffer), stdin);
     if (strlen(buffer) > 2 ) { printf("    No multicharacter command here. enter h for help.\n");}
     else {
-      char user_command; sscanf(buffer, " %c", &user_command); 
+      char user_command; sscanf(buffer, "%c", &user_command); 
 
       if (user_command == 'N' || user_command == 'n') {
         add_contact(&contact_list, &contact_count);
@@ -143,6 +143,7 @@ int main() {
         name_or_num_todel_buff[strcspn(name_or_num_todel_buff, "\n")] = '\0';
         if (*endof_num == '\0') { 
           delete_contact(&contact_list, &contact_count, contact_to_delete);
+          printf("Killed contact with ID: %d.\n", contact_to_delete);
         }
         else if (*endof_num == *name_or_num_todel_buff) {
           contact_to_delete = search_contact(contact_list, contact_count, name_or_num_todel_buff);
