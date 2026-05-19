@@ -42,6 +42,7 @@ int search_contact(struct Contact *contact_list, int count, char *nametosearch) 
 }
 
 int delete_contact(struct Contact **contact_list,int *contact_count, int contact_to_delete_id) {
+  if (!contact_to_delete_id) {printf("No contatct input.\n"); return -1;} 
   if (contact_to_delete_id >= (*contact_count)+1) { printf("Wrong input.\n"); return -1; }
   for (int contact_counter = contact_to_delete_id-1; contact_counter < *contact_count; contact_counter++) {
     (*contact_list)[contact_counter] = (*contact_list)[contact_counter+1];
@@ -142,8 +143,9 @@ int main() {
         contact_to_delete = strtol(name_or_num_todel_buff, &endof_num, 10);
         name_or_num_todel_buff[strcspn(name_or_num_todel_buff, "\n")] = '\0';
         if (*endof_num == '\0') { 
-          delete_contact(&contact_list, &contact_count, contact_to_delete);
-          printf("Killed contact with ID: %d.\n", contact_to_delete);
+          if ( delete_contact(&contact_list, &contact_count, contact_to_delete) > -1 ) {
+            printf("Killed contact with ID: %d.\n", contact_to_delete);
+          }
         }
         else if (*endof_num == *name_or_num_todel_buff) {
           contact_to_delete = search_contact(contact_list, contact_count, name_or_num_todel_buff);
@@ -174,20 +176,21 @@ int main() {
 
 
 /*
- * add_contact:          DONE
- * show_all:             DONE
- * search                DONE
-  * while menu           DONE
- * free at the end       DONE
+ * add_contact:                         DONE
+ * show_all:                            DONE
+ * search                               DONE
+  * while menu                          DONE
+ * free at the end                      DONE
  * fgets number and name. 
- * delete contact       
- * show_contatct()        
- * update search - with show_contatct
+ * delete contact                       DONE       
+ * show_contatct()                      DONE 
+ * update search - with show_contatct   DONE
  * accept names with spaces
- * output = search_contact(); delete_contatct(output)
- * add to file 
- * check previous file 
- * sort by name
+ * delete_contatct(search_contact)      DONE
+ * add to file                          DONE
+ * check previous file                  DONE
+ * sort by name                 
  * similar names
  *
+ * ALL DONE IN 173 LINES, 7,500B .
  */
