@@ -130,7 +130,7 @@ int main() {
           printf("Search Name: "); char nametosearch[50]; scanf("%s", nametosearch); 
           getchar();
           int search_result = search_contact(contact_list, contact_count, nametosearch);
-          show_contact(contact_list, search_result);
+          if (search_result > -1) { show_contact(contact_list, search_result); }
         }
       }
       else if (user_command == 'D' || user_command == 'd') {
