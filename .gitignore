@@ -16,4 +16,7 @@ pt
 fopentest
 *.txt
 xo
+14_fork
+15_hello_child
+16_minishell
 
