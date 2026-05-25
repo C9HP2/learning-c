@@ -17,6 +17,7 @@ int main () {
     char *args[64];
     int argindex = 0; 
     while (token != NULL) {
+      
       token = strtok(NULL, " ");
       args[argindex+1] = token;
       printf("%s\n", args[argindex]);
